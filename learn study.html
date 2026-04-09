@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Learn vs Study — интерактивный тренажёр</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f0f4fa 0%, #e6edf4 100%);
+            margin: 0;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 980px;
+            width: 100%;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 56px 40px 56px 40px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.1), 0 5px 15px rgba(0,0,0,0.05);
+            padding: 28px 32px 32px;
+            transition: all 0.2s;
+        }
+        h1 {
+            font-size: 2rem;
+            margin: 0 0 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            border-bottom: 3px solid #ffbc6e;
+            padding-bottom: 12px;
+        }
+        h1 span {
+            background: #2c3e66;
+            color: white;
+            font-size: 0.9rem;
+            padding: 5px 14px;
+            border-radius: 60px;
+        }
+        .instruction {
+            background: #fff7e8;
+            border-left: 8px solid #ffa559;
+            padding: 14px 20px;
+            border-radius: 28px;
+            margin: 18px 0 22px 0;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            color: #4a3b1c;
+        }
+        .instruction p {
+            margin: 6px 0;
+        }
+        .grade-table {
+            background: #fef4e6;
+            border-radius: 24px;
+            padding: 8px 16px;
+            margin-top: 8px;
+            display: inline-block;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .grade-table span {
+            background: #ffd966;
+            padding: 2px 10px;
+            border-radius: 30px;
+            margin: 0 3px;
+        }
+        .question-card {
+            background: white;
+            border-radius: 36px;
+            padding: 18px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.04);
+            transition: all 0.15s;
+            border: 1px solid #ffdead;
+        }
+        .sentence {
+            font-size: 1.15rem;
+            margin-bottom: 16px;
+            font-weight: 500;
+            color: #1f2a44;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+        .option-btn {
+            background: #f0f3fa;
+            border: 2px solid #cbd5e6;
+            padding: 8px 26px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.07s linear;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.5px;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #e2e8f5;
+            transform: scale(0.96);
+        }
+        .correct-highlight {
+            background-color: #b3ffae !important;
+            border-color: #2a7a2a !important;
+            color: #1c531c;
+            box-shadow: 0 0 0 2px #a0ff90;
+        }
+        .wrong-highlight {
+            background-color: #ffbfbf !important;
+            border-color: #c72e1f !important;
+            color: #8b2c1f;
+            text-decoration: line-through;
+        }
+        .hint-btn {
+            background: none;
+            border: 2px solid #ffbc6e;
+            padding: 5px 16px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: bold;
+            color: #b45f1b;
+            transition: 0.1s;
+        }
+        .hint-btn:hover {
+            background: #ffeedb;
+        }
+        .hint-text {
+            background: #fff1e0;
+            margin-top: 12px;
+            padding: 10px 18px;
+            border-radius: 28px;
+            font-size: 0.9rem;
+            color: #6b4a1c;
+            border-left: 5px solid #ffa559;
+            display: none;
+        }
+        .hint-text.show {
+            display: block;
+        }
+        .feedback {
+            font-size: 0.85rem;
+            margin-top: 10px;
+            font-style: italic;
+            color: #4d5b7c;
+            font-weight: 500;
+        }
+        .bottom-panel {
+            margin-top: 35px;
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            padding: 16px 24px;
+            border-radius: 60px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #ffe0b5;
+        }
+        .score-area {
+            background: #1f3a6b;
+            color: white;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-size: 1.5rem;
+            min-width: 100px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .grade-area {
+            background: #ffb347;
+            color: #2d2b1f;
+            padding: 6px 24px;
+            border-radius: 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        .reset-btn {
+            background: #ff8c42;
+            border: none;
+            padding: 8px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+        .reset-btn:hover {
+            background: #e6732e;
+            transform: scale(0.97);
+        }
+        button:disabled {
+            cursor: default;
+            opacity: 0.8;
+        }
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: #7a6a50;
+        }
+        @media (max-width: 650px) {
+            .bottom-panel {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+                gap: 12px;
+            }
+            .reset-btn {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <h1>📖 learn · study <span>🎓 выбор за тобой</span></h1>
+    
+    <div class="instruction">
+        <p>📌 <strong>Инструкция</strong> &nbsp;|&nbsp; 🎯 <strong>Твоя цель — набрать 36 баллов</strong> (максимум).</p>
+        <p>✅ За каждый правильный ответ <strong>без подсказки</strong> → <strong>2 балла</strong>.<br>
+        💡 За правильный ответ <strong>с подсказкой</strong> → <strong>1 балл</strong>.<br>
+        🔄 Можно проходить упражнение несколько раз, чтобы улучшить результат!<br>
+        📊 <strong>Шкала оценок:</strong> 
+        <span class="grade-table">
+            <span>34–36 баллов = 5</span> 
+            <span>24–33 = 4</span> 
+            <span>14–23 = 3</span> 
+            <span>0–13 = 2</span>
+        </span>
+        </p>
+    </div>
+
+    <div id="questionsContainer"></div>
+    
+    <div class="bottom-panel">
+        <div>🏆 ТВОЙ СЧЁТ: <span class="score-area" id="scoreDisplay">0</span> / 36</div>
+        <div>⭐ ОЦЕНКА: <span class="grade-area" id="gradeDisplay">—</span></div>
+        <button class="reset-btn" id="resetBtn">🔄 ПРОЙТИ ЗАНОВО (перемешать)</button>
+    </div>
+    <footer>💡 Нажимай на подсказку до ответа, чтобы получить 1 балл вместо 2, но зато быть уверенным.</footer>
+</div>
+
+<script>
+    // ----- ОСНОВНОЙ МАССИВ (18 вопросов, удалён пункт про шнурки)
+    const RAW_QUESTIONS = [
+        { text: "She wants to __________ French because she's going to live in Paris.", options: ["learn", "study"], correct: "learn", hint: "практическое общение — язык (выучить язык для общения)" },
+        { text: "Before the exam, I decided to __________ all the dates by heart.", options: ["learn", "study"], correct: "learn", hint: "заучивание наизусть (выучить даты наизусть)" },
+        { text: "He __________ the map for ten minutes but couldn't find the station.", options: ["learned", "studied"], correct: "studied", hint: "внимательно рассматривать (изучал карту, всматривался)" },
+        { text: "They __________ physics at the university for four years.", options: ["learn", "study"], correct: "study", hint: "теоретическое изучение предмета в вузе (изучают как науку)" },
+        { text: "Yesterday I __________ that my best friend is moving abroad.", options: ["learned", "studied"], correct: "learned", hint: "узнать о чём-то новом (узнал известие)" },
+        { text: "My little sister is __________ to swim.", options: ["learning", "studying"], correct: "learning", hint: "научиться делать что-то практически (учится плавать)" },
+        { text: "The students __________ the document carefully before signing it.", options: ["learned", "studied"], correct: "studied", hint: "внимательно рассматривать текст документа (изучили документ)" },
+        { text: "He __________ a lot of new words for the dictation.", options: ["learned", "studied"], correct: "learned", hint: "заучивание лексики (выучил слова)" },
+        { text: "If you want to __________ medicine, be ready to read a lot.", options: ["learn", "study"], correct: "study", hint: "теоретическое изучение предмета (медицина как наука)" },
+        { text: "I __________ from the news that the museum is closed.", options: ["learned", "studied"], correct: "learned", hint: "узнать о чём-то (узнал из новостей)" },
+        { text: "They are __________ the stars through a telescope.", options: ["learning", "studying"], correct: "studying", hint: "теоретическое / внимательное изучение объекта (изучают звёзды)" },
+        { text: "Can you __________ a new dance in one evening?", options: ["learn", "study"], correct: "learn", hint: "практическое умение — танец (научиться танцевать)" },
+        { text: "We __________ the whole poem by heart.", options: ["learned", "studied"], correct: "learned", hint: "наизусть (выучили стихотворение наизусть)" },
+        { text: "He's __________ to be an engineer.", options: ["learning", "studying"], correct: "learning", hint: "learn + to be (научиться быть кем-то, приобретение профессии)" },
+        { text: "Let's __________ the reasons for this problem.", options: ["learn", "study"], correct: "study", hint: "внимательно рассмотреть причины (анализировать, изучать)" },
+        { text: "You can __________ a lot about history from old letters.", options: ["learn", "study"], correct: "learn", hint: "приобретать знания из источника (узнать, познакомиться)" },
+        { text: "She __________ the photo for a long time but didn't recognise anyone.", options: ["learned", "studied"], correct: "studied", hint: "внимательно рассматривать (изучала фото, всматривалась)" },
+        { text: "I want to __________ Chinese characters, not just speak.", options: ["learn", "study"], correct: "study", hint: "теоретическое изучение письменности (вдумчиво изучать иероглифы)" }
+    ];
+
+    let currentQuestions = [];      
+    let answersState = [];           
+    let totalScore = 0;
+    let maxPossible = 36;            // 18 вопросов * 2 = 36
+
+    const questionsContainer = document.getElementById('questionsContainer');
+    const scoreDisplaySpan = document.getElementById('scoreDisplay');
+    const gradeDisplaySpan = document.getElementById('gradeDisplay');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Пересчёт баллов
+    function recalcTotalScore() {
+        let sum = 0;
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const state = answersState[i];
+            if (state && state.locked && state.isCorrect) {
+                if (state.hintUsed) sum += 1;
+                else sum += 2;
+            }
+        }
+        totalScore = sum;
+        scoreDisplaySpan.innerText = totalScore;
+        updateGrade(totalScore);
+        return totalScore;
+    }
+
+    // Новая шкала: 34-36 = 5, 24-33 = 4, 14-23 = 3, 0-13 = 2
+    function updateGrade(score) {
+        let gradeText = '';
+        if (score >= 34 && score <= 36) gradeText = '5 🌟 Отлично!';
+        else if (score >= 24) gradeText = '4 👍';
+        else if (score >= 14) gradeText = '3 📘';
+        else gradeText = '2 💪';
+        gradeDisplaySpan.innerText = gradeText;
+    }
+
+    // Перемешивание (Fisher-Yates)
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function resetAndShuffle() {
+        const freshCopy = RAW_QUESTIONS.map(q => ({ ...q }));
+        currentQuestions = shuffleArray(freshCopy);
+        answersState = currentQuestions.map(() => ({
+            selected: null,
+            hintUsed: false,
+            isCorrect: false,
+            locked: false
+        }));
+        totalScore = 0;
+        scoreDisplaySpan.innerText = "0";
+        updateGrade(0);
+        renderQuestions();
+    }
+
+    function selectAnswer(qIndex, chosenWord) {
+        const state = answersState[qIndex];
+        if (state.locked) return;
+        const question = currentQuestions[qIndex];
+        const isCorrect = (chosenWord === question.correct);
+        state.selected = chosenWord;
+        state.isCorrect = isCorrect;
+        state.locked = true;
+        recalcTotalScore();
+        renderQuestions();
+    }
+
+    // Переключение подсказки + фиксация использования (если вопрос ещё не отвечен)
+    function toggleHint(qIndex, event) {
+        event.stopPropagation();
+        const state = answersState[qIndex];
+        const hintDiv = document.getElementById(`hint-${qIndex}`);
+        if (hintDiv) {
+            const isVisible = hintDiv.classList.contains('show');
+            if (!isVisible) {
+                if (!state.locked && !state.hintUsed) {
+                    state.hintUsed = true;
+                }
+                hintDiv.classList.add('show');
+            } else {
+                hintDiv.classList.remove('show');
+            }
+        }
+    }
+
+    function renderQuestions() {
+        if (!questionsContainer) return;
+        let html = '';
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const q = currentQuestions[i];
+            const state = answersState[i];
+            const isLocked = state.locked;
+            const selectedVal = state.selected;
+            const correctAnswer = q.correct;
+
+            let opt1Class = "option-btn";
+            let opt2Class = "option-btn";
+            if (isLocked) {
+                if (selectedVal === q.options[0]) {
+                    opt1Class += (selectedVal === correctAnswer) ? " correct-highlight" : " wrong-highlight";
+                }
+                if (selectedVal === q.options[1]) {
+                    opt2Class += (selectedVal === correctAnswer) ? " correct-highlight" : " wrong-highlight";
+                }
+                // Если ответ неверный, показываем правильный зелёным для обучения
+                if (selectedVal !== correctAnswer) {
+                    if (q.options[0] === correctAnswer) opt1Class += " correct-highlight";
+                    if (q.options[1] === correctAnswer) opt2Class += " correct-highlight";
+                }
+            }
+            const disabledAttr = isLocked ? 'disabled' : '';
+            const hintId = `hint-${i}`;
+            let feedbackMsg = '';
+            if (isLocked) {
+                if (selectedVal === correctAnswer) {
+                    feedbackMsg = state.hintUsed ? '✅ Верно (с подсказкой) +1 балл.' : '✅ Верно! (без подсказки) +2 балла.';
+                } else {
+                    feedbackMsg = `❌ Неверно. Правильный ответ: "${correctAnswer}". Запомни!`;
+                }
+            } else {
+                feedbackMsg = '🔍 Выбери вариант. Можно использовать подсказку 💡';
+            }
+
+            html += `
+                <div class="question-card" data-qidx="${i}">
+                    <div class="sentence">${i+1}. ${q.text}</div>
+                    <div class="options">
+                        <button class="${opt1Class}" ${disabledAttr} data-choice="${q.options[0]}" data-idx="${i}">${q.options[0]}</button>
+                        <button class="${opt2Class}" ${disabledAttr} data-choice="${q.options[1]}" data-idx="${i}">${q.options[1]}</button>
+                        <button class="hint-btn" data-hintidx="${i}">💡 подсказка</button>
+                    </div>
+                    <div id="${hintId}" class="hint-text">📖 ${q.hint}</div>
+                    <div class="feedback">${feedbackMsg}</div>
+                </div>
+            `;
+        }
+        questionsContainer.innerHTML = html;
+
+        // Навешиваем обработчики
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const btns = document.querySelectorAll(`.option-btn[data-idx="${i}"]`);
+            btns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const choice = btn.getAttribute('data-choice');
+                    selectAnswer(i, choice);
+                });
+            });
+            const hintBtn = document.querySelector(`.hint-btn[data-hintidx="${i}"]`);
+            if (hintBtn) {
+                hintBtn.addEventListener('click', (e) => {
+                    toggleHint(i, e);
+                });
+            }
+        }
+    }
+
+    // Инициализация
+    function init() {
+        resetAndShuffle();
+        resetBtn.addEventListener('click', () => {
+            resetAndShuffle();
+        });
+    }
+    init();
+</script>
+</body>
+</html>
